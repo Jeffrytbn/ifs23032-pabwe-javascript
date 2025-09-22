@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Todo List</title>
+
+  <!-- Font for nicer UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- ===== Inline CSS (Simplified palette) ===== -->
+  <style>
+    :root{
+      /* Light mode minimal palette */
+      --bg: #ffffff;
+      --surface: #f7f7f8;
+      --muted: #6b7280;
+      --text: #1f2937;
+      --primary: #3b82f6;
+      --primary-2: #2563eb;
+      --stroke: #e5e7eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(0,0,0,.06);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+
+    .app-header{background: var(--surface);border-bottom:1px solid var(--stroke);}
+    .hero{max-width:960px;margin:0 auto;padding:20px}
+    .hero h1{margin:4px 0 2px 0;font-size:32px;letter-spacing:.2px}
+    .hero p{margin:6px 0;color:var(--muted)}
+
+    .container{max-width:960px;margin:20px auto;padding:0 20px 48px}
+    .panel{border:1px solid var(--stroke);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;}
+
+    .add-form{display:flex;gap:10px;align-items:center}
+    .add-form input{flex:1;background:#fff;border:1px solid var(--stroke);border-radius:8px;padding:12px 14px;color:var(--text);outline:none;}
+    .add-form input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+    .btn{border:none;border-radius:8px;padding:12px 14px;font-weight:600;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:8px;color:#fff;}
+    .btn.primary{background:var(--primary)}
+    .btn.primary:hover{background:var(--primary-2); transform:translateY(-1px)}
+
+    .error{margin:8px 2px 0 2px;color:#c24141}
+
+    .toolbar{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+    .segmented{display:flex;gap:6px;background:#fff;border:1px solid var(--stroke);padding:6px;border-radius:8px}
+    .seg-btn{background:transparent;border:none;color:var(--muted);padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:600}
+    .seg-btn:hover{color:var(--text)}
+    .seg-btn.active{background:#eef2ff;color:#3730a3}
+
+    .search{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--stroke);padding:6px 8px;border-radius:8px;min-width:280px;flex:1;max-width:520px}
+    .search input{flex:1;background:transparent;border:none;color:var(--text);outline:none;padding:8px 4px}
+    .icon-btn{background:#fff;border:1px solid var(--stroke);border-radius:6px;padding:6px 8px;color:var(--muted);cursor:pointer}
+    .icon-btn:hover{color:var(--text);border-color:#d1d5db}
+
+    .todo-list{list-style:none;margin:14px 0 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+    .todo-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--stroke);border-radius:10px;padding:12px;transition:background .15s,border-color .15s}
+    .todo-item:hover{border-color:#d1d5db}
+    .drag{cursor:grab;color:var(--muted)}
+    .checkbox{appearance:none;width:18px;height:18px;border-radius:4px;border:1.5px solid #cbd5e1;display:grid;place-content:center;cursor:pointer;background:#fff}
+    .checkbox:checked{background:var(--success);border-color:var(--success)}
+    .checkbox:checked::after{content:"";width:10px;height:10px;border-radius:2px;background:#fff}
+
+    .todo-label{flex:1;color:var(--text);word-break:break-word}
+    .todo-label.completed{opacity:.65;text-decoration:line-through}
+    .actions{display:flex;gap:6px}
+    .action-btn{background:#fff;border:1px solid var(--stroke);color:var(--muted);border-radius:6px;padding:6px 10px;cursor:pointer}
+    .action-btn:hover{color:var(--text);border-color:#d1d5db}
+    .action-btn.danger:hover{border-color:#fecaca;color:#b91c1c}
+
+    .inline-editor{display:flex;gap:8px;width:100%}
+    .inline-editor input{flex:1;background:#fff;border:1px solid var(--stroke);border-radius:6px;color:var(--text);padding:10px 12px;outline:none}
+    .inline-editor input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+
+    .empty{display:grid;place-items:center;text-align:center;color:var(--muted);padding:28px 0}
+    .empty-illus{font-size:30px;margin-bottom:6px}
+
+    .footer{max-width:960px;margin:18px auto 40px;padding:0 20px;color:var(--muted)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media (max-width:640px){.search{min-width:unset}.hero h1{font-size:26px}}
+
+    @media (prefers-color-scheme: dark) {
+      :root{--bg: #0f1115;--surface: #151821;--text: #e5e7eb;--muted: #94a3b8;--stroke: #252b36;--shadow: 0 2px 10px rgba(0,0,0,.35);}
+      .add-form input,.search,.icon-btn,.todo-item,.action-btn,.inline-editor input{ background:#0f141c; }
+      .segmented{ background:#0f141c; }
+      .seg-btn.active{ background:#111827; color:#c7d2fe; }
+      .checkbox{ background:#0f141c; border-color:#394357; }
+    }
+    /* === Perbaikan teks modal agar lebih jelas === */
+.modal-title {
+  color: #111 !important;
+  font-weight: 600;
+}
+
+.modal-body {
+  color: #222 !important;
+}
+
+.modal-body strong {
+  color: #000 !important;
+}
+
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="hero">
+      <h1>Todo List</h1>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <form id="formData" class="add-form" autocomplete="off">
+        <label for="todo-input" class="sr-only">Judul todo</label>
+        <input id="todo-input" name="todo" type="text" placeholder="Tulis judul todo kamu di sini..." />
+        <button type="submit" class="btn primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Tambah
+        </button>
+      </form>
+      <p id="todoError" class="error" hidden></p>
+
+      <div class="toolbar">
+        <div class="segmented" role="tablist" aria-label="Filter todo">
+          <button class="seg-btn active" data-filter="all" aria-selected="true">Semua</button>
+          <button class="seg-btn" data-filter="completed" aria-selected="false">Selesai</button>
+          <button class="seg-btn" data-filter="incomplete" aria-selected="false">Belum selesai</button>
+        </div>
+
+        <div class="search" role="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-4.35-4.35m1.1-5.15a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="text" placeholder="Cari todo" />
+          <button id="clearSearch" class="icon-btn" title="Bersihkan pencarian" aria-label="Clear">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <ul id="todoList" class="todo-list" aria-live="polite"></ul>
+
+      <div id="emptyState" class="empty" hidden>
+  
+        <div>Belum ada item. Tambahkan tugas pertamamu!</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small></small>
+  </footer>
+
+  <!-- Bootstrap toast container -->
+  <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1100"></div>
+
+  <!-- Delete Confirmation Modal (Bootstrap) -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Konfirmasi Hapus</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          Apakah kamu yakin ingin menghapus todo: <strong id="delTitle"></strong>? Tindakan ini tidak bisa dibatalkan.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <!-- Bootstrap 5 JS (bundle includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  let todos = [];
+  let currentFilter = 'all';
+  let searchQuery = '';
+  const STORAGE_KEY = 'todos';
+
+  const elTodoList = document.getElementById('todoList');
+  const elEmpty = document.getElementById('emptyState');
+  const elForm = document.getElementById('formData');
+  const elInput = document.getElementById('todo-input');
+  const elError = document.getElementById('todoError');
+  const elSearch = document.getElementById('searchInput');
+  const elClear = document.getElementById('clearSearch');
+
+  // Bootstrap modal & toast
+  let pendingDeleteId = null;
+  const delTitleEl = document.getElementById('delTitle');
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  const toastContainer = document.getElementById('toastContainer');
+
+  function showToast(message, variant = 'bg-dark text-white'){
+    const el = document.createElement('div');
+    el.className = `toast align-items-center border-0 ${variant}`;
+    el.role = 'status';
+    el.ariaLive = 'polite';
+    el.innerHTML = `<div class="d-flex">
+        <div class="toast-body">${message}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>`;
+    toastContainer.appendChild(el);
+    const t = new bootstrap.Toast(el, { delay: 2600, autohide: true });
+    t.show();
+    el.addEventListener('hidden.bs.toast', () => el.remove(), { once:true });
+  }
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  const normalize = s => (s||'').trim().toLowerCase();
+  const isDuplicate = (title, ignoreId=null) =>
+    todos.some(t => normalize(t.todo) === normalize(title) && t.id !== ignoreId);
+
+  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  const load = () => {
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) todos = JSON.parse(raw);
+    }catch{ todos = []; }
+  };
+
+  const filtered = () => {
+    let out = todos;
+    if(currentFilter === 'completed') out = out.filter(t => t.completed);
+    if(currentFilter === 'incomplete') out = out.filter(t => !t.completed);
+    if(searchQuery) out = out.filter(t => normalize(t.todo).includes(normalize(searchQuery)));
+    return out;
+  };
+
+  function render(){
+    elTodoList.innerHTML = '';
+    const list = filtered();
+    elEmpty.hidden = list.length !== 0;
+
+    for(const t of list){
+      const li = document.createElement('li');
+      li.className = 'todo-item';
+      li.dataset.id = t.id;
+
+      const drag = document.createElement('div');
+      drag.className = 'drag';
+      drag.innerHTML = '⋮⋮';
+
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.className = 'checkbox';
+      check.checked = t.completed;
+      check.addEventListener('change', () => { t.completed = check.checked; save(); render(); });
+
+      const label = document.createElement('div');
+      label.className = 'todo-label' + (t.completed ? ' completed' : '');
+      label.textContent = t.todo;
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const btnEdit = document.createElement('button');
+      btnEdit.className = 'action-btn';
+      btnEdit.title = 'Edit';
+      btnEdit.textContent = 'Edit';
+
+      const btnDel = document.createElement('button');
+      btnDel.className = 'action-btn danger';
+      btnDel.title = 'Hapus';
+      btnDel.textContent = 'Hapus';
+
+      actions.append(btnEdit, btnDel);
+      li.append(drag, check, label, actions);
+      elTodoList.appendChild(li);
+
+      // Inline edit
+      btnEdit.addEventListener('click', () => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'inline-editor';
+        const input = document.createElement('input');
+        input.value = t.todo;
+        const saveBtn = document.createElement('button');
+        saveBtn.className = 'action-btn';
+        saveBtn.textContent = 'Simpan';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'action-btn';
+        cancelBtn.textContent = 'Batal';
+
+        label.replaceWith(wrapper);
+        actions.innerHTML = '';
+        wrapper.append(input, saveBtn, cancelBtn);
+        input.focus(); input.select();
+
+        const commit = () => {
+          const v = input.value.trim();
+          if(!v){ input.focus(); return; }
+          if(isDuplicate(v, t.id)){ alert('Judul todo sudah ada. Gunakan judul lain.'); return; }
+          t.todo = v; save(); render();
+        };
+
+        saveBtn.addEventListener('click', commit);
+        input.addEventListener('keydown', (e) => {
+          if(e.key === 'Enter') commit();
+          if(e.key === 'Escape') render();
+        });
+        cancelBtn.addEventListener('click', render);
+      });
+
+      // Delete → buka modal konfirmasi
+      btnDel.addEventListener('click', () => {
+        pendingDeleteId = t.id;
+        delTitleEl.textContent = t.todo;
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal'));
+        modal.show();
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    load();
+    render();
+
+    // Init modal
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal'));
+
+    // Konfirmasi hapus (satu kali binding)
+    confirmDeleteBtn.addEventListener('click', () => {
+      if(!pendingDeleteId) return;
+      const idx = todos.findIndex(x => x.id === pendingDeleteId);
+      if(idx > -1){
+        const removed = todos[idx].todo;
+        todos.splice(idx,1);
+        save(); render();
+        showToast(`Item dihapus: ${removed}`, 'bg-danger text-white');
+      }
+      const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+      modal && modal.hide();
+      pendingDeleteId = null;
+    });
+
+    // Tambah item
+    elForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      elError.hidden = true; elError.textContent = '';
+      const value = normalize(elInput.value); // <— WAJIB ADA
+      if(!value){
+        elError.textContent = 'Todo tidak boleh kosong.'; elError.hidden = false; return;
+      }
+      if(isDuplicate(value)){
+        elError.textContent = 'Judul todo sudah ada. Gunakan judul lain.'; elError.hidden = false; return;
+      }
+      todos.unshift({ id: uid(), todo: elInput.value.trim(), completed: false });
+      elInput.value = ''; save(); render();
+      showToast('Item ditambahkan', 'bg-success text-white');
+    });
+
+    // Filter
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-btn')
+          .forEach(b => (b.classList.remove('active'),
+                         b.setAttribute('aria-selected','false')));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected','true');
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Pencarian
+    elSearch.addEventListener('input', () => { searchQuery = elSearch.value; render(); });
+    elClear.addEventListener('click', () => { elSearch.value = ''; searchQuery = ''; render(); });
+
+    // Drag & drop urutan
+    new Sortable(elTodoList, {
+      animation: 150,
+      handle: '.drag',
+      onEnd: () => {
+        const order = [...elTodoList.children].map(li => li.dataset.id);
+        todos.sort((a,b) => order.indexOf(a.id) - order.indexOf(b.id));
+        save();
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
